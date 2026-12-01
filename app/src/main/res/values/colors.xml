@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy_900">#0A1A33</color>
+    <color name="navy_700">#13294B</color>
+    <color name="navy_500">#1E3A5F</color>
+    <color name="gold_500">#D4AF37</color>
+    <color name="gold_300">#E8CC6B</color>
+    <color name="splash_background">#0A1A33</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>
