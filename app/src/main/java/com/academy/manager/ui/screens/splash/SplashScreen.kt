@@ -1,61 +1,60 @@
 package com.academy.manager.ui.screens.splash
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.academy.manager.ui.LocalAppContainer
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
-/** A short, branded in-Compose splash shown right after the system SplashScreen API splash
- *  (see Theme.AcademyManager.Splash) hands off to the Activity's content — a gentle scale and
- *  fade of the shield emblem, then it routes to Login or straight to the Dashboard depending
- *  on whether a demo user session is already remembered. */
+/** Branded in-Compose splash shown after the system splash hands off: the app badge springs
+ *  in with a soft glow behind it, then the wordmark rises into place, then it routes to Login
+ *  or straight to the Dashboard depending on whether a session is remembered. */
 @Composable
 fun SplashScreen(
     onFinishedLoggedIn: () -> Unit,
     onFinishedLoggedOut: () -> Unit
 ) {
     val sessionManager = LocalAppContainer.current.sessionManager
-    var startAnimation by remember { mutableStateOf(false) }
-
-    val scale by animateFloatAsState(
-        targetValue = if (startAnimation) 1f else 0.6f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
-        label = "splashScale"
-    )
-    val alpha by animateFloatAsState(
-        targetValue = if (startAnimation) 1f else 0f,
-        animationSpec = tween(durationMillis = 500),
-        label = "splashAlpha"
-    )
+    val badge = remember { Animatable(0f) }
+    val glow = remember { Animatable(0f) }
+    val title = remember { Animatable(0f) }
+    val ease = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
 
     LaunchedEffect(Unit) {
-        startAnimation = true
-        delay(1100)
+        coroutineScope {
+            launch { badge.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 180f)) }
+            launch { glow.animateTo(1f, tween(900, easing = ease)) }
+            launch { delay(250); title.animateTo(1f, tween(700, easing = ease)) }
+            delay(1200)
+        }
         // Read the persisted session directly: LocalSession starts as null until DataStore
         // emits, so capturing it at first composition would always route to Login.
         val session = sessionManager.session.first()
@@ -65,72 +64,64 @@ fun SplashScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(0.dp),
+            .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                modifier = Modifier
-                    .size(120.dp)
-                    .scale(scale),
-                contentAlignment = Alignment.Center
-            ) {
-                ShieldEmblem()
+            Box(contentAlignment = Alignment.Center) {
+                // Soft colored glow that blooms out behind the badge.
+                Box(
+                    modifier = Modifier
+                        .size(180.dp)
+                        .graphicsLayer {
+                            val g = glow.value
+                            alpha = 0.45f * g
+                            scaleX = 0.6f + 0.6f * g
+                            scaleY = 0.6f + 0.6f * g
+                        }
+                        .background(
+                            Brush.radialGradient(
+                                0f to Color(0xFF0A84FF),
+                                0.45f to Color(0x995E5CE6),
+                                1f to Color.Transparent
+                            )
+                        )
+                )
+                Box(
+                    modifier = Modifier
+                        .size(112.dp)
+                        .graphicsLayer {
+                            val b = badge.value
+                            scaleX = 0.4f + 0.6f * b
+                            scaleY = 0.4f + 0.6f * b
+                            alpha = b.coerceIn(0f, 1f)
+                            rotationZ = (1f - b) * -12f
+                        }
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFF0A84FF), Color(0xFF5E5CE6)))),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Filled.Shield, contentDescription = null, tint = Color.White, modifier = Modifier.size(60.dp))
+                }
             }
-            Text(
-                text = "Academy Manager",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 20.dp).scale(scale)
-            )
-            Text(
-                text = "Army Academy Coaching Suite",
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp)
-            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .padding(top = 28.dp)
+                    .graphicsLayer {
+                        val t = title.value
+                        alpha = t
+                        translationY = (1f - t) * 40f
+                    }
+            ) {
+                Text("Academy Manager", style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    "Coaching, organised.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
         }
-    }
-}
-
-@Composable
-private fun ShieldEmblem() {
-    val gold = Color(0xFFD4AF37)
-    val navy = MaterialTheme.colorScheme.primary
-    Canvas(modifier = Modifier.size(100.dp)) {
-        val w = size.width
-        val h = size.height
-        val shield = Path().apply {
-            moveTo(w * 0.5f, 0f)
-            lineTo(w * 0.95f, h * 0.2f)
-            lineTo(w * 0.95f, h * 0.55f)
-            cubicTo(w * 0.95f, h * 0.85f, w * 0.72f, h * 0.98f, w * 0.5f, h.toFloat())
-            cubicTo(w * 0.28f, h * 0.98f, w * 0.05f, h * 0.85f, w * 0.05f, h * 0.55f)
-            lineTo(w * 0.05f, h * 0.2f)
-            close()
-        }
-        drawPath(shield, color = gold)
-        val inner = Path().apply {
-            moveTo(w * 0.5f, h * 0.08f)
-            lineTo(w * 0.86f, h * 0.24f)
-            lineTo(w * 0.86f, h * 0.53f)
-            cubicTo(w * 0.86f, h * 0.76f, w * 0.68f, h * 0.88f, w * 0.5f, h * 0.93f)
-            cubicTo(w * 0.32f, h * 0.88f, w * 0.14f, h * 0.76f, w * 0.14f, h * 0.53f)
-            lineTo(w * 0.14f, h * 0.24f)
-            close()
-        }
-        drawPath(inner, color = navy)
-        val chevron = Path().apply {
-            moveTo(w * 0.5f, h * 0.26f)
-            lineTo(w * 0.34f, h * 0.58f)
-            lineTo(w * 0.44f, h * 0.58f)
-            lineTo(w * 0.38f, h * 0.78f)
-            lineTo(w * 0.62f, h * 0.48f)
-            lineTo(w * 0.52f, h * 0.48f)
-            lineTo(w * 0.58f, h * 0.26f)
-            close()
-        }
-        drawPath(chevron, color = gold)
     }
 }

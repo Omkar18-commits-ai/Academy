@@ -10,19 +10,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Card
+import com.academy.manager.ui.components.AppleCard as Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import com.academy.manager.ui.components.AppleTab as Tab
+import com.academy.manager.ui.components.TabContent
+import com.academy.manager.ui.components.AppleTabRow as TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import com.academy.manager.ui.components.AppleTopBar as TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -58,7 +59,7 @@ fun ReportsScreen(navController: NavHostController) {
                 title = { Text("Reports") },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = "Back")
                     }
                 },
                 actions = {
@@ -89,11 +90,15 @@ fun ReportsScreen(navController: NavHostController) {
                     .padding(16.dp)
                     .verticalScroll(rememberScrollState())
             ) {
-                when (tab) {
-                    0 -> CollectionsReport(state)
-                    1 -> OutstandingReport(state)
-                    2 -> OverdueReport(state)
-                    else -> AttendanceReport(state)
+                TabContent(tab) { t ->
+                    Column {
+                        when (t) {
+                            0 -> CollectionsReport(state)
+                            1 -> OutstandingReport(state)
+                            2 -> OverdueReport(state)
+                            else -> AttendanceReport(state)
+                        }
+                    }
                 }
 
                 if (tab == 1 && session != null && RoleGates.canSeeDiscountsAndRefundsReport(session.role)) {

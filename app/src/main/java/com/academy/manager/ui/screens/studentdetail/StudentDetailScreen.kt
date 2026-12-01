@@ -13,19 +13,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.filled.Payments
-import androidx.compose.material3.Card
+import com.academy.manager.ui.components.AppleCard as Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import com.academy.manager.ui.components.AppleTab as Tab
+import com.academy.manager.ui.components.TabContent
+import com.academy.manager.ui.components.AppleTabRow as TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import com.academy.manager.ui.components.AppleTopBar as TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -73,7 +74,7 @@ fun StudentDetailScreen(studentId: Long, navController: NavHostController) {
                 title = { Text(student?.name ?: "Student") },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = "Back")
                     }
                 }
             )
@@ -82,6 +83,9 @@ fun StudentDetailScreen(studentId: Long, navController: NavHostController) {
             if (session != null && RoleGates.canRecordPayments(session.role) && outstanding > 0) {
                 ExtendedFloatingActionButton(
                     onClick = { navController.navigate(Routes.recordPayment(studentId)) },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    shape = androidx.compose.foundation.shape.CircleShape,
                     icon = { Icon(Icons.Filled.Payments, contentDescription = null) },
                     text = { Text("Record Payment") }
                 )
@@ -121,13 +125,15 @@ fun StudentDetailScreen(studentId: Long, navController: NavHostController) {
                 }
             }
 
-            when (selectedTab) {
-                0 -> ProfileTab(viewModel)
-                1 -> LedgerTab(viewModel)
-                2 -> PaymentsTab(viewModel, navController)
-                3 -> AttendanceTab(viewModel)
-                4 -> ServicesTab(viewModel)
-                5 -> HistoryTab(viewModel)
+            TabContent(selectedTab) { t ->
+                when (t) {
+                    0 -> ProfileTab(viewModel)
+                    1 -> LedgerTab(viewModel)
+                    2 -> PaymentsTab(viewModel, navController)
+                    3 -> AttendanceTab(viewModel)
+                    4 -> ServicesTab(viewModel)
+                    5 -> HistoryTab(viewModel)
+                }
             }
         }
     }
@@ -355,7 +361,7 @@ private fun AttendanceTab(viewModel: StudentDetailViewModel) {
 fun AttendanceBadge(mark: AttendanceMark?) {
     val (label, color) = when (mark) {
         AttendanceMark.PRESENT -> "Present" to MaterialTheme.colorScheme.primary
-        AttendanceMark.LATE -> "Late" to androidx.compose.ui.graphics.Color(0xFFB8860B)
+        AttendanceMark.LATE -> "Late" to androidx.compose.ui.graphics.Color(0xFFFF9500)
         AttendanceMark.ABSENT -> "Absent" to MaterialTheme.colorScheme.error
         null -> "—" to MaterialTheme.colorScheme.onSurfaceVariant
     }

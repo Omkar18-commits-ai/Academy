@@ -18,10 +18,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.Card
+import com.academy.manager.ui.components.AppleCard as Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -29,7 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import com.academy.manager.ui.components.AppleTopBar as TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -76,7 +76,7 @@ fun AttendanceScreen(navController: NavHostController) {
                 title = { Text("Attendance") },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = "Back")
                     }
                 }
             )
@@ -186,10 +186,10 @@ private fun AttendanceRow(
 @Composable
 private fun MarkChip(mark: AttendanceMark?) {
     val (label, color) = when (mark) {
-        AttendanceMark.PRESENT -> "Present" to Color(0xFF2E7D32)
-        AttendanceMark.LATE -> "Late" to Color(0xFFB8860B)
-        AttendanceMark.ABSENT -> "Absent" to Color(0xFFC62828)
-        null -> "—" to Color(0xFF8A94A6)
+        AttendanceMark.PRESENT -> "Present" to Color(0xFF34C759)
+        AttendanceMark.LATE -> "Late" to Color(0xFFFF9500)
+        AttendanceMark.ABSENT -> "Absent" to Color(0xFFFF3B30)
+        null -> "—" to Color(0xFF8E8E93)
     }
     Text(
         text = label,

@@ -12,18 +12,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
+import com.academy.manager.ui.components.AppleCard as Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import com.academy.manager.ui.components.AppleTab as Tab
+import com.academy.manager.ui.components.TabContent
+import com.academy.manager.ui.components.AppleTabRow as TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.academy.manager.ui.components.AppleTopBar as TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -58,7 +59,7 @@ fun DueFollowUpScreen(navController: NavHostController) {
                 title = { Text("Due / Follow-up") },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBackIos, contentDescription = "Back")
                     }
                 }
             )
@@ -69,7 +70,7 @@ fun DueFollowUpScreen(navController: NavHostController) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Overdue (${overdue.size})") })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Promises (${promises.size})") })
             }
-            if (tab == 0) {
+            TabContent(tab) { t -> if (t == 0) {
                 LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(overdue, key = { it.studentId }) { row ->
                         OverdueCard(row) { navController.navigate(Routes.studentDetail(row.studentId)) }
@@ -83,7 +84,7 @@ fun DueFollowUpScreen(navController: NavHostController) {
                         }
                     }
                 }
-            }
+            } }
         }
     }
 }
